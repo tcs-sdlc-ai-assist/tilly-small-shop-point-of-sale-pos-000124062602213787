@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: *}">
+<head>
+    <title th:text="'Products — Tilly POS'">Products — Tilly POS</title>
+</head>
+<body>
+<div th:fragment="content">
+
+    <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-extrabold text-foreground">Product Management</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- LEFT: Products Table (2/3) -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Products Section -->
+                <div class="bg-surface rounded-2xl border border-border overflow-hidden">
+                    <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-foreground">Products</h2>
+                        <button type="button" id="showAddProductBtn"
+                                class="px-4 py-2 rounded-xl bg-gradient-to-r from-primary to-secondary text-white text-sm font-semibold shadow-lg shadow-primary/30 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 min-h-[40px] focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-surface"
+                                aria-label="Add new product">
+                            + Add Product
+                        </button>
+                    </div>
+
+                    <!-- Add Product Form (hidden by default) -->
+                    <div id="addProductForm" class="hidden border-b border-border bg-surface-raised/50 p-4">
+                        <h3 class="text-sm font-semibold text-foreground mb-3">New Product</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="prodName" class="block text-xs font-medium text-muted mb-1">Name <span class="text-error" aria-hidden="true">*</span></label>
+                                <input type="text" id="prodName" required aria-required="true"
+                                       class="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted/50"
+                                       placeholder="Product name" />
+                            </div>
+                            <div>
+                                <label for="prodCategory" class="block text-xs font-medium text-muted mb-1">Category <span class="text-error" aria-hidden="true">*</span></label>
+                                <select id="prodCategory" required aria-required="true"
+                                        class="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                                    <option value="">Select category</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="prodPrice" class="block text-xs font-medium text-muted mb-1">Price ($) <span class="text-error" aria-hidden="true">*</span></label>
+                                <input type="number" id="prodPrice" step="0.01" min="0.01" required aria-required="true"
+                                       class="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted/50"
+                                       placeholder="0.00" />
+                            </div>
+                            <div>
+                                <label for="prodStock" class="block text-xs font-medium text-muted mb-1">Stock Qty</label>
+                                <input type="number" id="prodStock" min="0"
+                                       class="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted/50"
+                                       placeholder="Unlimited" />
+                            </div>
+                        </div>
+                        <div class="flex gap-2 mt-3">
+                            <button type="button" id="saveProductBtn"
+                                    class="px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-colors min-h-[40px] focus:outline-none focus:ring-2 focus:ring-primary"
+                                    aria-label="Save product">
+                                Save
+                            </button>
+                            <button type="button" id="cancelProductBtn"
+                                    class="px-4 py-2 rounded-xl bg-surface-raised border border-border text-muted text-sm font-semibold hover:text-foreground transition-colors min-h-[40px] focus:outline-none focus:ring-2 focus:ring-primary"
+                                    aria-label="Cancel">
+                                Cancel
+                            </button>
+                        </div>
+                        <div id="productFormError" class="hidden mt-2 text-sm text-error" role="alert" aria-live="assertive"></div>
+                    </div>
+
+                    <!-- Products Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm" aria-label="Products table">
+                            <thead>
+                                <tr class="border-b border-border text-left">
+                                    <th scope="col" class="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Name</th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider">Category</th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider text-right">Price</th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider text-right">Stock</th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider text-center">Status</th>
+                                    <th scope="col" class="px-4 py-3 text-xs font-semibold text-muted uppercase tracking-wider text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <tr>
+                                    <td colspan="6" class="px-4 py-8 text-center text-muted">Loading products...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Category Management (1/3) -->
+            <div class="space-y-6">
+                <div class="bg-surface rounded-2xl border border-border overflow-hidden">
+                    <div class="px-4 py-3 border-b border-border">
+                        <h2 class="text-lg font-bold text-foreground">Categories</h2>
+                    </div>
+
+                    <!-- Add Category Form -->
+                    <div class="border-b border-border bg-surface-raised/50 p-4">
+                        <div class="space-y-3">
+                            <div>
+                                <label for="catName" class="block text-xs font-medium text-muted mb-1">Name <span class="text-error" aria-hidden="true">*</span></label>
+                                <input type="text" id="catName" required aria-required="true"
+                                       class="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted/50"
+                                       placeholder="Category name" />
+                            </div>
+                            <div>
+                                <label for="catSort" class="block text-xs font-medium text-muted mb-1">Sort Order <span class="text-error" aria-hidden="true">*</span></label>
+                                <input type="number" id="catSort" min="0" value="0" required aria-required="true"
+                                       class="w-full px-3 py-2 bg-surface-raised border border-border rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary" />
+                            </div>
+                            <button type="button" id="addCategoryBtn"
+                                    class="w-full px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-colors min-h-[40px] focus:outline-none focus:ring-2 focus:ring-primary"
+                                    aria-label="Add category">
+                                Add Category
+                            </button>
+                            <div id="categoryFormError" class="hidden text-sm text-error" role="alert" aria-live="assertive"></div>
+                        </div>
+                    </div>
+
+                    <!-- Categories List -->
+                    <div id="categoriesList" class="divide-y divide-border">
+                        <div class="px-4 py-4 text-center text-muted text-sm">Loading categories...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var allProducts = [];
+    var allCategories = [];
+    var editingProductId = null;
+
+    function formatPrice(minor) {
+        return '$' + (minor / 100).toFixed(2);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        var div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
+    function apiHeaders() {
+        return { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    }
+
+    function handleAuth(res) {
+        if (res.status === 401) { window.location.href = '/login'; return true; }
+        return false;
+    }
+
+    // ── Categories ─────────────────────────────────────────────────
+    function loadCategories() {
+        fetch('/api/categories', { headers: { 'Accept': 'application/json' } })
+            .then(function (res) {
+                if (handleAuth(res)) return;
+                if (!res.ok) throw new Error('Failed');
+                return res.json();
+            })
+            .then(function (data) {
+                if (!data) return;
+                allCategories = data;
+                renderCategories();
+                populateCategoryDropdown();
+            })
+            .catch(function () {
+                document.getElementById('categoriesList').innerHTML = '<div class="px-4 py-4 text-center text-error text-sm">Failed to load</div>';
+            });
+    }
+
+    function renderCategories() {
+        if (allCategories.length === 0) {
+            document.getElementById('categoriesList').innerHTML = '<div class="px-4 py-4 text-center text-muted text-sm">No categories yet</div>';
+            return;
+        }
+        var html = '';
+        for (var i = 0; i < allCategories.length; i++) {
+            var cat = allCategories[i];
+            html += '<div class="px-4 py-3 flex items-center justify-between">'
+                + '<div>'
+                + '<p class="text-sm font-medium text-foreground">' + escapeHtml(cat.name) + '</p>'
+                + '<p class="text-xs text-muted">Order: ' + cat.sortOrder + '</p>'
+                + '</div>'
+                + '<div class="flex items-center gap-2">'
+                + '<span class="text-xs px-2 py-1 rounded-full ' + (cat.active ? 'bg-success/20 text-success' : 'bg-error/20 text-error') + '">'
+                + (cat.active ? 'Active' : 'Inactive') + '</span>'
+                + (cat.active ? '<button type="button" data-deactivate-cat="' + cat.id + '" class="text-xs text-muted hover:text-error transition-colors px-2 py-1 rounded-lg hover:bg-error/10 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-error" aria-label="Deactivate ' + escapeHtml(cat.name) + '">Deactivate</button>' : '')
+                + '</div></div>';
+        }
+        document.getElementById('categoriesList').innerHTML = html;
+
+        var deactivateBtns = document.querySelectorAll('[data-deactivate-cat]');
+        for (var j = 0; j < deactivateBtns.length; j++) {
+            deactivateBtns[j].addEventListener('click', function () {
+                deactivateCategory(parseInt(this.getAttribute('data-deactivate-cat'), 10));
+            });
+        }
+    }
+
+    function populateCategoryDropdown() {
+        var select = document.getElementById('prodCategory');
+        var html = '<option value="">Select category</option>';
+        for (var i = 0; i < allCategories.length; i++) {
+            if (allCategories[i].active) {
+                html += '<option value="' + allCategories[i].id + '">' + escapeHtml(allCategories[i].name) + '</option>';
+            }
+        }
+        select.innerHTML = html;
+    }
+
+    function addCategory() {
+        var name = document.getElementById('catName').value.trim();
+        var sortOrder = parseInt(document.getElementById('catSort').value, 10);
+        var errorEl = document.getElementById('categoryFormError');
+
+        if (!name) {
+            errorEl.textContent = 'Name is required';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        errorEl.classList.add('hidden');
+
+        fetch('/api/categories', {
+            method: 'POST',
+            headers: apiHeaders(),
+            body: JSON.stringify({ name: name, sortOrder: sortOrder || 0 })
+        })
+        .then(function (res) {
+            if (handleAuth(res)) return;
+            if (!res.ok) return res.json().then(function (e) { throw new Error(e.message || 'Failed'); });
+            return res.json();
+        })
+        .then(function () {
+            document.getElementById('catName').value = '';
+            document.getElementById('catSort').value = '0';
+            loadCategories();
+        })
+        .catch(function (err) {
+            errorEl.textContent = err.message || 'Failed to add category';
+            errorEl.classList.remove('hidden');
+        });
+    }
+
+    function deactivateCategory(id) {
+        if (!confirm('Deactivate this category?')) return;
+        fetch('/api/categories/' + id, {
+            method: 'DELETE',
+            headers: { 'Accept': 'application/json' }
+        })
+        .then(function (res) {
+            if (handleAuth(res)) return;
+            if (!res.ok) throw new Error('Failed');
+            loadCategories();
+        })
+        .catch(function () {
+            alert('Failed to deactivate category');
+        });
+    }
+
+    // ── Products ───────────────────────────────────────────────────
+    function loadProducts() {
+        fetch('/api/products', { headers: { 'Accept': 'application/json' } })
+            .then(function (res) {
+                if (handleAuth(res)) return;
+                if (!res.ok) throw new Error('Failed');
+                return res.json();
+            })
+            .then(function (data) {
+                if (!data) return;
+                allProducts = data;
+                renderProducts();
+            })
+            .catch(function () {
+                document.getElementById('productsTableBody').innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-error">Failed to load products</td></tr>';
+            });
+    }
+
+    function renderProducts() {
+        if (allProducts.length === 0) {
+            document.getElementById('productsTableBody').innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-muted">No products yet. Add one above.</td></tr>';
+            return;
+        }
+        var html = '';
+        for (var i = 0; i < allProducts.length; i++) {
+            var p = allProducts[i];
+            html += '<tr class="border-b border-border/50 hover:bg-surface-raised/30 transition-colors">'
+                + '<td class="px-4 py-3 font-medium text-foreground">' + escapeHtml(p.name) + '</td>'
+                + '<td class="px-4 py-3 text-muted">' + escapeHtml(p.categoryName || '—') + '</td>'
+                + '<td class="px-4 py-3 text-right font-mono text-foreground">' + formatPrice(p.priceMinor) + '</td>'
+                + '<td class="px-4 py-3 text-right text-muted">' + (p.stockQty !== null ? p.stockQty : '∞') + '</td>'
+                + '<td class="px-4 py-3 text-center"><span class="text-xs px-2 py-1 rounded-full '
+                + (p.active ? 'bg-success/20 text-success' : 'bg-error/20 text-error') + '">'
+                + (p.active ? 'Active' : 'Inactive') + '</span></td>'
+                + '<td class="px-4 py-3 text-right">'
+                + '<div class="flex items-center justify-end gap-1">'
+                + '<button type="button" data-edit-product="' + p.id + '" class="text-xs text-muted hover:text-primary transition-colors px-2 py-1 rounded-lg hover:bg-primary/10 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Edit ' + escapeHtml(p.name) + '">Edit</button>'
+                + (p.active ? '<button type="button" data-deactivate-product="' + p.id + '" class="text-xs text-muted hover:text-error transition-colors px-2 py-1 rounded-lg hover:bg-error/10 min-h-[36px] focus:outline-none focus:ring-2 focus:ring-error" aria-label="Deactivate ' + escapeHtml(p.name) + '">Deactivate</button>' : '')
+                + '</div></td></tr>';
+        }
+        document.getElementById('productsTableBody').innerHTML = html;
+
+        var editBtns = document.querySelectorAll('[data-edit-product]');
+        for (var j = 0; j < editBtns.length; j++) {
+            editBtns[j].addEventListener('click', function () {
+                editProduct(parseInt(this.getAttribute('data-edit-product'), 10));
+            });
+        }
+
+        var deactivateBtns = document.querySelectorAll('[data-deactivate-product]');
+        for (var k = 0; k < deactivateBtns.length; k++) {
+            deactivateBtns[k].addEventListener('click', function () {
+                deactivateProduct(parseInt(this.getAttribute('data-deactivate-product'), 10));
+            });
+        }
+    }
+
+    function showAddForm() {
+        editingProductId = null;
+        document.getElementById('prodName').value = '';
+        document.getElementById('prodCategory').value = '';
+        document.getElementById('prodPrice').value = '';
+        document.getElementById('prodStock').value = '';
+        document.getElementById('productFormError').classList.add('hidden');
+        document.getElementById('addProductForm').classList.remove('hidden');
+        document.getElementById('prodName').focus();
+    }
+
+    function hideAddForm() {
+        document.getElementById('addProductForm').classList.add('hidden');
+        editingProductId = null;
+    }
+
+    function editProduct(id) {
+        var product = null;
+        for (var i = 0; i < allProducts.length; i++) {
+            if (allProducts[i].id === id) { product = allProducts[i]; break; }
+        }
+        if (!product) return;
+
+        editingProductId = id;
+        document.getElementById('prodName').value = product.name;
+        document.getElementById('prodCategory').value = product.categoryId;
+        document.getElementById('prodPrice').value = (product.priceMinor / 100).toFixed(2);
+        document.getElementById('prodStock').value = product.stockQty !== null ? product.stockQty : '';
+        document.getElementById('productFormError').classList.add('hidden');
+        document.getElementById('addProductForm').classList.remove('hidden');
+        document.getElementById('prodName').focus();
+    }
+
+    function saveProduct() {
+        var name = document.getElementById('prodName').value.trim();
+        var categoryId = document.getElementById('prodCategory').value;
+        var priceDollars = parseFloat(document.getElementById('prodPrice').value);
+        var stockVal = document.getElementById('prodStock').value;
+        var errorEl = document.getElementById('productFormError');
+
+        if (!name || !categoryId || isNaN(priceDollars) || priceDollars <= 0) {
+            errorEl.textContent = 'Name, category, and a valid price are required';
+            errorEl.classList.remove('hidden');
+            return;
+        }
+
+        errorEl.classList.add('hidden');
+
+        var body = {
+            name: name,
+            categoryId: parseInt(categoryId, 10),
+            priceMinor: Math.round(priceDollars * 100),
+            stockQty: stockVal !== '' ? parseInt(stockVal, 10) : null,
+            active: true
+        };
+
+        var url = '/api/products';
+        var method = 'POST';
+        if (editingProductId) {
+            url = '/api/products/' + editingProductId;
+            method = 'PUT';
+        }
+
+        fetch(url, {
+            method: method,
+            headers: apiHeaders(),
+            body: JSON.stringify(body)
+        })
+        .then(function (res) {
+            if (handleAuth(res)) return;
+            if (!res.ok) return res.json().then(function (e) { throw new Error(e.message || 'Failed'); });
+            return res.json();
+        })
+        .then(function () {
+            hideAddForm();
+            loadProducts();
+        })
+        .catch(function (err) {
+            errorEl.textContent = err.message || 'Failed to save product';
+            errorEl.classList.remove('hidden');
+        });
+    }
+
+    function deactivateProduct(id) {
+        if (!confirm('Deactivate this product?')) return;
+        fetch('/api/products/' + id, {
+            method: 'DELETE',
+            headers: { 'Accept': 'application/json' }
+        })
+        .then(function (res) {
+            if (handleAuth(res)) return;
+            if (!res.ok) throw new Error('Failed');
+            loadProducts();
+        })
+        .catch(function () {
+            alert('Failed to deactivate product');
+        });
+    }
+
+    // ── Event Listeners ────────────────────────────────────────────
+    document.getElementById('showAddProductBtn').addEventListener('click', showAddForm);
+    document.getElementById('cancelProductBtn').addEventListener('click', hideAddForm);
+    document.getElementById('saveProductBtn').addEventListener('click', saveProduct);
+    document.getElementById('addCategoryBtn').addEventListener('click', addCategory);
+
+    // ── Init ───────────────────────────────────────────────────────
+    loadCategories();
+    loadProducts();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — Tilly POS</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#0A1020',
+                        surface: '#121A2E',
+                        'surface-raised': '#1C2238',
+                        primary: '#2563EB',
+                        secondary: '#38BDF8',
+                        border: '#2A3350',
+                        foreground: '#F8FAFC',
+                        muted: '#94A3B8',
+                        success: '#22C55E',
+                        error: '#EF4444'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            transition: all 0.15s ease-out;
+        }
+        .pin-dot.filled {
+            background-color: #38BDF8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+        }
+        .pin-dot.empty {
+            background-color: #2A3350;
+        }
+        .pad-btn {
+            transition: all 0.15s ease-out;
+        }
+        .pad-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        .pad-btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-sm">
+        <!-- Logo / App Name -->
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg shadow-primary/30">
+                <svg class="w-8 h-8 text-white" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-extrabold text-foreground">Tilly POS</h1>
+            <p class="text-sm text-muted mt-1">Enter your PIN to sign in</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-surface rounded-2xl border border-border p-6 shadow-xl shadow-black/30">
+
+            <!-- PIN Display -->
+            <div id="pinDisplay" class="flex items-center justify-center gap-3 mb-8 h-12" role="status" aria-live="polite" aria-label="PIN entry">
+                <div class="pin-dot empty" data-index="0"></div>
+                <div class="pin-dot empty" data-index="1"></div>
+                <div class="pin-dot empty" data-index="2"></div>
+                <div class="pin-dot empty" data-index="3"></div>
+                <div class="pin-dot empty" data-index="4"></div>
+                <div class="pin-dot empty" data-index="5"></div>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMsg" class="hidden mb-4 text-center text-sm text-error bg-error/10 border border-error/20 rounded-xl px-4 py-3" role="alert" aria-live="assertive"></div>
+
+            <!-- PIN Pad -->
+            <div class="grid grid-cols-3 gap-3" role="group" aria-label="PIN pad">
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="1" aria-label="1">1</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="2" aria-label="2">2</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="3" aria-label="3">3</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="4" aria-label="4">4</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="5" aria-label="5">5</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="6" aria-label="6">6</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="7" aria-label="7">7</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="8" aria-label="8">8</button>
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="9" aria-label="9">9</button>
+
+                <!-- Backspace -->
+                <button type="button" id="backspaceBtn" class="pad-btn bg-surface-raised hover:bg-error/20 text-muted hover:text-error text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" aria-label="Backspace">
+                    <svg class="w-6 h-6" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z" />
+                    </svg>
+                </button>
+
+                <!-- Zero -->
+                <button type="button" class="pad-btn bg-surface-raised hover:bg-primary/20 text-foreground text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center border border-border focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background" data-digit="0" aria-label="0">0</button>
+
+                <!-- Enter -->
+                <button type="button" id="enterBtn" class="pad-btn bg-gradient-to-br from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white text-xl font-semibold rounded-xl min-h-[56px] flex items-center justify-center shadow-lg shadow-primary/30 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-background" aria-label="Enter PIN">
+                    <svg class="w-6 h-6" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Demo Credentials Hint -->
+        <div class="mt-6 text-center">
+            <p class="text-xs text-muted bg-surface/60 border border-border rounded-xl px-4 py-3">
+                <span class="font-semibold text-secondary">Demo:</span>
+                Owner PIN: <span class="font-mono font-semibold text-foreground">1234</span>
+                &nbsp;|&nbsp;
+                Cashier PIN: <span class="font-mono font-semibold text-foreground">0000</span>
+            </p>
+        </div>
+    </div>
+
+    <script src="/js/login.js"></script>
+</body>
+</html>

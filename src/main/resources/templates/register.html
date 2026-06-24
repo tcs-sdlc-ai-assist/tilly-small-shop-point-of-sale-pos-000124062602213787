@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: *}">
+<head>
+    <title th:text="'Register — Tilly POS'">Register — Tilly POS</title>
+</head>
+<body>
+<div th:fragment="content">
+
+    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col lg:flex-row gap-4 h-[calc(100vh-8rem)]">
+
+            <!-- LEFT: Product Grid (60-65%) -->
+            <div class="lg:w-[63%] flex flex-col min-h-0">
+
+                <!-- Category Tabs -->
+                <div id="categoryTabs" class="flex gap-2 overflow-x-auto pb-3 mb-3 scrollbar-thin" role="tablist" aria-label="Product categories">
+                    <div class="text-sm text-muted py-2">Loading categories...</div>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="productGrid" class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 content-start" role="region" aria-label="Products" aria-live="polite">
+                    <!-- Products loaded via JS -->
+                </div>
+            </div>
+
+            <!-- RIGHT: Cart Panel (35-40%) -->
+            <div class="lg:w-[37%] flex flex-col min-h-0">
+                <div class="flex-1 flex flex-col bg-surface rounded-2xl border border-border glow-border overflow-hidden">
+
+                    <!-- Cart Header -->
+                    <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-foreground flex items-center gap-2">
+                            <svg class="w-5 h-5 text-secondary" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                            </svg>
+                            Current Sale
+                        </h2>
+                        <button type="button" id="clearCartBtn" class="text-xs text-muted hover:text-error transition-colors px-2 py-1 rounded-lg hover:bg-surface-raised min-h-[36px]" aria-label="Clear cart">
+                            Clear
+                        </button>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div id="cartItems" class="flex-1 overflow-y-auto px-4 py-2 space-y-1" role="list" aria-label="Cart items">
+                        <div class="flex flex-col items-center justify-center h-full text-muted text-sm">
+                            <svg class="w-12 h-12 mb-2 opacity-30" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                            </svg>
+                            <p>Tap a product to add it</p>
+                        </div>
+                    </div>
+
+                    <!-- Cart Totals -->
+                    <div class="border-t border-border px-4 py-3 space-y-1">
+                        <div class="flex justify-between text-sm text-muted">
+                            <span>Subtotal</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-muted">
+                            <span>Discount</span>
+                            <span id="discount" class="text-secondary">-$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-muted">
+                            <span>Tax</span>
+                            <span id="tax">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-xl font-extrabold text-foreground pt-2 border-t border-border mt-2">
+                            <span>Total</span>
+                            <span id="total" class="glow-text text-secondary">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- PAY Button -->
+                    <div class="px-4 pb-4 pt-2">
+                        <button type="button" id="payBtn" disabled
+                                class="w-full min-h-[64px] rounded-full bg-gradient-to-r from-primary to-secondary text-white text-xl font-bold shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-surface"
+                                aria-label="Proceed to payment">
+                            PAY
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal Overlay -->
+    <div id="checkoutOverlay" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+        <div class="bg-surface rounded-2xl border border-border shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto" id="checkoutPanel">
+            <!-- Checkout content injected by JS -->
+        </div>
+    </div>
+
+</div>
+
+<script src="/js/register.js"></script>
+</body>
+</html>
